@@ -1,23 +1,23 @@
-# FreeRADIUS recovery on Ubuntu
+# FreeRADIUS on Ubuntu · Verifying access after an outage
 
-Ubuntu · FreeRADIUS · [Portfolio](https://duncan.coastalritechhelp.com/#linux-radius) · [Duncan Berghorn](https://www.linkedin.com/in/duncanberghorn/)
+I tested whether a Cisco router and switch would accept a local sign-in while my Ubuntu authentication server was offline, then return to centralized authentication after recovery.
 
-I needed to keep administrative access to a router and a switch if the authentication server went offline.
+## Why I used fresh sessions
 
-## Setup
+An open session could survive the outage. It would tell me very little about whether someone could sign in again. I opened a new session on each device at both stages.
 
-I ran FreeRADIUS in an Ubuntu virtual machine. Both Cisco devices checked RADIUS first, with a local account available if the service did not respond.
+| Service state | Router | Switch |
+| --- | --- | --- |
+| FreeRADIUS stopped | Local sign-in succeeded | Local sign-in succeeded |
+| FreeRADIUS restored | RADIUS sign-in succeeded | RADIUS sign-in succeeded |
+| Privilege after recovery | 15 | 15 |
 
-## What I checked
+![Lab record of router and switch privilege checks after recovery](recovery.png)
 
-I stopped the service and opened a local session on each device. After restarting it, I logged in again through RADIUS. Both new sessions reported privilege level 15.
+## What the evidence establishes
 
-![Switch and router privilege checks after restoring FreeRADIUS](recovery.png)
+I checked the active account separately from the privilege level. Two accounts can have the same privileges. Seeing level 15 alone would leave the authentication path unverified.
 
-## What I learned
+I tested an unavailable server. A reachable server explicitly rejecting a password is a different case, and this test says nothing about whether that rejection would trigger fallback.
 
-Privilege level shows what the session can do. I checked the active account separately to verify how I had signed in.
-
-This was a learning lab with AI assistance during setup and testing. The results describe my own lab. Device and account details have been omitted where appropriate.
-
-[Review the checks](verification.md)
+[Verification table](verification.md) · [Portfolio case study](https://duncan.coastalritechhelp.com/#linux-radius)
